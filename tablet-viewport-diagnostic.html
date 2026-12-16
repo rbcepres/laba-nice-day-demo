@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0878c9">
+  <title>LND Tablet Viewport Diagnostic</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#173042;background:#f4f8fb}
+    *{box-sizing:border-box}body{margin:0;padding:16px;max-width:900px;margin-inline:auto}
+    h1{font-size:22px;margin:0 0 6px}.note{color:#526b78;font-size:14px;line-height:1.45;margin:0 0 14px}
+    .measurements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .measurement{background:white;border:1px solid #dce7ee;border-radius:10px;padding:10px;min-width:0}
+    .measurement small{display:block;color:#627885;font-weight:700}.measurement output{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+    label{display:block;font-weight:700;margin:14px 0 5px}input{width:100%;min-height:48px;border:1px solid #9aafbb;border-radius:9px;padding:10px;font:inherit;background:white}
+    a{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:#0878c9;font-weight:700}
+    @media(max-width:520px){body{padding:12px}.measurements{gap:6px}.measurement{padding:8px}.measurement output{font-size:15px}}
+  </style>
+</head>
+<body>
+  <h1>Tablet viewport diagnostic</h1>
+  <p class="note">Read-only measurements for layout checks. Values stay on this page and are not saved or sent. Tap the field to show the Android keyboard and compare the visual viewport.</p>
+  <section class="measurements" aria-live="polite">
+    <div class="measurement"><small>CSS viewport</small><output id="cssViewport">—</output></div>
+    <div class="measurement"><small>Device pixel ratio</small><output id="dpr">—</output></div>
+    <div class="measurement"><small>Orientation</small><output id="orientation">—</output></div>
+    <div class="measurement"><small>PWA standalone</small><output id="standalone">—</output></div>
+    <div class="measurement"><small>Screen dimensions</small><output id="screen">—</output></div>
+    <div class="measurement"><small>Visual viewport</small><output id="visualViewport">—</output></div>
+    <div class="measurement"><small>Keyboard viewport change</small><output id="keyboardChange">—</output></div>
+  </section>
+  <label for="keyboardProbe">Tap to open the keyboard</label>
+  <input id="keyboardProbe" type="text" inputmode="text" autocomplete="off" placeholder="Keyboard viewport probe">
+  <a href="./">Return to LND</a>
+  <script>
+    (()=>{
+      const vv=window.visualViewport;let baselineHeight=window.innerHeight,lastOrientation=screen.orientation?.type||((innerWidth>=innerHeight)?'landscape':'portrait');
+      const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+      const orientation=()=>screen.orientation?.type||((innerWidth>=innerHeight)?'landscape':'portrait');
+      const render=()=>{
+        const currentOrientation=orientation();if(currentOrientation!==lastOrientation){lastOrientation=currentOrientation;baselineHeight=window.innerHeight}else baselineHeight=Math.max(baselineHeight,window.innerHeight);
+        document.getElementById('cssViewport').value=`${innerWidth} × ${innerHeight} CSS px`;
+        document.getElementById('dpr').value=String(window.devicePixelRatio||1);
+        document.getElementById('orientation').value=`${orientation()}${screen.orientation?.angle!=null?` · ${screen.orientation.angle}°`:''}`;
+        document.getElementById('standalone').value=standalone()?'Yes':'No';
+        document.getElementById('screen').value=`${screen.width} × ${screen.height} CSS px`;
+        document.getElementById('visualViewport').value=vv?`${Math.round(vv.width)} × ${Math.round(vv.height)} CSS px · scale ${vv.scale.toFixed(2)} · offset ${Math.round(vv.offsetLeft)},${Math.round(vv.offsetTop)}`:'Not available';
+        const reduced=vv?baselineHeight-vv.height:baselineHeight-innerHeight;
+        document.getElementById('keyboardChange').value=document.activeElement===document.getElementById('keyboardProbe')&&reduced>40?`Open · visible area reduced ${Math.round(reduced)} px`:'Closed / not detected';
+      };
+      window.addEventListener('resize',render);window.addEventListener('orientationchange',render);
+      vv?.addEventListener('resize',render);vv?.addEventListener('scroll',render);
+      document.getElementById('keyboardProbe').addEventListener('focus',render);
+      document.getElementById('keyboardProbe').addEventListener('blur',render);
+      render();
+    })();
+  </script>
+</body>
+</html>

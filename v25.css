@@ -1,0 +1,18 @@
+/* LND .25 follow-up: clear transaction details and inline duplicate discovery */
+.v25-details-cue{display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:3px 8px;border:1px solid #91c5e5;border-radius:999px;background:#edf7fd;color:#075f9e;font-size:12px;line-height:1.2;font-weight:800;white-space:nowrap}
+.txn-detail-link:hover .v25-details-cue{background:#dceffa}
+.v25-customer-matches{display:grid;gap:6px;margin:8px 0}
+.v25-customer-match{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #c8dae5;border-radius:8px;background:#fff}
+.v25-customer-match>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;min-width:0}
+.v25-customer-match small{grid-column:1/-1;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.v25-customer-match button{flex:0 0 auto;min-height:40px;padding:6px 10px}
+.v25-match-tag{display:inline-flex;align-items:center;border-radius:999px;padding:2px 7px;background:#fff2d9;color:#805600;font-size:11px;font-weight:800;white-space:nowrap}
+.v25-picker-heading{padding:7px 10px;background:#eef6fb;color:#234d66;font-size:12px;font-weight:800}
+#customerSuggestions [data-customer-suggestion].v25-exact-name-match{border-left:4px solid #d79725;background:#fffaf0}
+.report-range-fields{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.report-range-fields[hidden]{display:none!important}
+.report-range-fields .field{min-width:145px;flex:1 1 145px}
+#reportRangeError{margin:0;max-width:320px}
+@media(max-width:560px){.v25-customer-match{align-items:flex-start}.v25-customer-match button{min-height:40px}.v25-details-cue{font-size:11px;padding:3px 7px}}
+
+@media(max-width:520px){#orders .txn-list-row .list-order .txn-detail-link{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:5px}#orders .txn-list-row .list-order .v25-details-cue{margin:0;padding:2px 7px;font-size:10px}}
