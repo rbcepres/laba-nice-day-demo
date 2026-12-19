@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "v16.5.10-dev.2.2.25";
+  const VERSION = "v16.5.12";
   window.__lndCandidateVersion = VERSION;
   const esc = value => String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const normalizeName = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
@@ -320,7 +320,7 @@
     const key = normalizeName(name), contact = phoneKey(phone);
     if (!key) return [];
     return (state.customers || []).map((customer, index) => ({ customer, index }))
-      .filter(x => normalizeName(x.customer.name) === key && phoneKey(x.customer.phone) !== contact);
+      .filter(x => !x.customer.archivedAt && normalizeName(x.customer.name) === key && phoneKey(x.customer.phone) !== contact);
   }
   function duplicateMarkup(matches, title, message, allowCreate) {
     return '<div class="instruction-kicker">CUSTOMER MATCH</div><h2>' + esc(title) + '</h2><p>' + esc(message) + '</p><div class="v24-duplicate-list">' +
@@ -367,6 +367,11 @@
         document.getElementById("acSave").click();
       });
     }
+    name.addEventListener("input", () => {
+      const matches = duplicateNameMatches(name.value, phone.value);
+      if (matches.length) renderNameWarning(matches);
+      else { warning.hidden = true; warning.replaceChildren(); }
+    });
     document.getElementById("acSave").onclick = () => {
       error.hidden = true;
       const n = name.value.trim(), ph = phone.value.trim(), addr = address.value.trim();
