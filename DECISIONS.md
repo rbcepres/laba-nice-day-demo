@@ -125,3 +125,5 @@ During `.35` verification, JSON restore also exposed a stale in-memory inventory
 
 
 | Promote accepted DEV .35 to Stable v16.5.12 with production-only version/cache and branding normalization. | Owner-approved 2026-12-19 | Exact tested app `2b03a29c1e90e1016e4bf80b31f3209132c26915`; preserve Stable .11, origin, manifest identity, printer configuration and business data. Deployment waits for fresh verified off-device backup. .36 and Local Authentication excluded; INT-01 remains open. |
+
+| Stable v16.5.12 application promotion and production identity normalization. | Owner-approved and completed 2026-12-19 | Stable release `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c`; Pages run `50440786651`; backup confirmed beforehand; live asset hashes, app/SW version, manifest, SW control, offline and origin isolation verified. Owner production physical smoke remains open. Stable .11 preserved as rollback. |

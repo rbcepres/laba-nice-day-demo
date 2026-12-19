@@ -320,3 +320,7 @@ Focused browser acceptance now passes **17/17** with one worker. Inventory scree
 ## Classic .12 promotion state (2026-12-19)
 
 The owner accepted DEV .35 physical Sections A–D. Stable .12 is prepared from the exact accepted app source, with only production version/cache and DEV-to-Stable branding normalization. No .36 enhancements or Local Authentication are included. The next action is the required fresh off-device Stable backup confirmation, then publish and verify. Preserve Stable .11 as application rollback. Keep INT-01 open; keep other deferred physical acceptance and .36 UX requests separately tracked.
+
+## Stable v16.5.12 release checkpoint — 2026-12-19
+
+Stable .12 is published and automated production-origin verification passed (Pages run `50440786651`, commit `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c`). The next gate is owner production smoke on the installed PWA. Keep .36 UX refinements separate, preserve older deferred physical acceptance as open, and keep INT-01 Local Authentication integration open. Stable .11 remains application rollback; code rollback must not restore old business data.

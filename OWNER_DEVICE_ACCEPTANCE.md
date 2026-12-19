@@ -329,3 +329,13 @@ The focused 17-test suite and visual review passed at the emulated Infinix CSS v
 ## Stable v16.5.12 post-upgrade smoke (after deployment)
 
 Use the existing production PWA and records; do not reinstall or clear data. Confirm: (1) application displays v16.5.12; (2) existing orders/customers/payments and settings remain; (3) inventory products, quantities, package attribution, history and exception resolution remain; (4) merchant QR, GCash proof references and printer configuration remain available; (5) create/use only a synthetic transaction if operationally safe, and verify offline reload retains local data; (6) reconnect without lost/duplicated records. Report failures only; previously accepted .35 Sections A–D need not be repeated. Physical production results remain pending until owner reports them.
+
+## Stable v16.5.12 production upgrade smoke — after deployment
+
+1. Launch the existing PWA from `https://lnd.rbcepres.com/`; verify it displays v16.5.12 and opens without a DEV badge.
+2. Confirm existing customers, orders, payments, reports and settings remain intact.
+3. Confirm inventory products, balances, packaging attribution, movement history and exception/resolution records remain intact.
+4. Confirm merchant QR/proof references and printer configuration remain available; do not alter printer setup.
+5. With the normal network connection, verify the app remains usable. If convenient, use a synthetic workflow only; do not create an actual business transaction for this check.
+6. Close/reopen or reload once and confirm records remain. If shop workflow permits, briefly reload offline and confirm local records remain, then reconnect and confirm no loss or duplication.
+7. Report only failures or additional comments. Browser automation passed service-worker control, offline reload and DEV/Stable isolation; this list is the remaining owner physical production check. Do not repeat the already passed DEV .35 Sections A–D.

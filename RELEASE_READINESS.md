@@ -83,3 +83,7 @@ Owner confirmed physical .35 Sections A–D PASS. Accepted candidate regression 
 **Hard gate before push:** owner must create a fresh backup from Stable Settings → Data Management → Export Backup, verify it is valid/non-empty, save a copy off-device and confirm it is accessible. Export JSON is unencrypted and sensitive. It omits GCash proof image blobs stored in IndexedDB. Do not clear/reset browser data or import DEV data.
 
 After confirmation: publish only the reviewed Stable release commit to `main`; verify Pages deployment and live HTML/assets/hashes, app and SW versions, manifest, service-worker control/update, offline reload, and two-way DEV/Stable storage isolation. Preserve .11 rollback. Rollback changes application files only; never roll back business data. Owner production smoke remains required.
+
+## Deployment completed — 2026-12-19
+
+Owner-confirmed backup gate satisfied before push. Stable commit `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` deployed successfully in Pages run `50440786651`. Production origin and all app asset hashes match the release commit; version/cache are v16.5.12 / `lnd-demo-v16.5.12`. Manifest identity/scope/start URL, HTTPS, custom domain, stable icons/branding and CNAME are preserved. Isolated Chrome verified controlling service worker, offline reload and no shared localStorage between Stable and DEV. No application or business data import/reset occurred. Gate still open: owner physical production smoke confirmation.

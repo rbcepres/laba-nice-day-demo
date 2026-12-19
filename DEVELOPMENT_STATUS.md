@@ -389,3 +389,7 @@ Candidate is still uncommitted beyond unverified checkpoint `79dc762`; no immuta
 - Candidate application has been production-normalized and reviewed; Node 40/40, Playwright 164/164, persisted Stable .11 upgrade 1/1. No release-critical test failure is known.
 - Publication is paused only for owner confirmation that a fresh Stable JSON backup has been exported, saved off-device and verified accessible. No push/deployment has occurred.
 - INT-01 Local Authentication remains open and excluded. Hybrid Lab remains paused. .36 UX requests remain separate and excluded.
+
+## Stable v16.5.12 published — 2026-12-19
+
+Stable release `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` is live at `https://lnd.rbcepres.com/`. Pages run `50440786651` succeeded for the exact release commit. Live SHA-256 checks match committed application assets, manifest, icons, scripts, styles and inventory modules. App version v16.5.12; SW cache `lnd-demo-v16.5.12`. Manifest identity, scope, start URL, custom domain and HTTPS enforcement remain intact. Installed-Chrome production-origin verification passed SW control, offline reload and DEV/Stable storage isolation. No business data or IndexedDB media was modified. Remaining owner action: production PWA smoke checklist in `OWNER_DEVICE_ACCEPTANCE.md`. Stable .11 (`8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`) remains the app rollback target. INT-01 remains open; .36 requests excluded.
