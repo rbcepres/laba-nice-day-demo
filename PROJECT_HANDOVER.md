@@ -327,3 +327,8 @@ Next: refresh the inventory engine Node suite; create the immutable final applic
 .35 Sections A–D physical acceptance is owner-confirmed PASS. Promotion is prepared in `/private/tmp/lnd-stable-v16.5.12-release`, branch `release/stable-v16.5.12-from-11`, based on Stable .11 commit `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`. The exact accepted .35 app candidate is `2b03a29c1e90e1016e4bf80b31f3209132c26915` (DEV release `84d8e2b0bdfc090cd1de6a809cf6cf221525ec56`, docs `d0d49de321fb6171c7c500af20ddb583798a6c9f`). Test evidence: engine 40/40, Playwright 164/164 one worker, persisted .11 upgrade 1/1; production-normalized local SW/offline smoke passed.
 
 Do not publish until the owner confirms a fresh Stable JSON backup is saved off-device and accessible. The JSON is unencrypted and omits IndexedDB GCash proof images. Preserve production-origin local data; an application rollback must never restore or roll back business data. Rollback target is Stable .11 commit above, deployed as an application-only Pages rollback if needed. INT-01 remains open; no authentication code is included. .36 requests remain backlog only.
+
+
+## Current handover — authentication activation deferred
+
+The new persistent feature branch and isolated candidate are documented in `AUTH_ACTIVATION_DEFERRED_HANDOVER.md`. No Stable or shared DEV deployment occurred. Fresh managed results: 4/4 auth-mode smoke, 42/42 disabled mode, and 47 Node + 208 browser enabled mode. Preserve the frozen candidate and rollback artifact. The UX-MODAL-01 branch is ready to reconcile against the auth-deferred checkpoint before G01; keep publication held. Production physical acceptance and backup/maintenance/final approval gates remain open.

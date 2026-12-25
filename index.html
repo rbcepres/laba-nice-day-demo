@@ -1161,7 +1161,9 @@ window.renderPrintSettings=function(){prevRenderPrintSettings();bindBluetoothPri
 bindBluetoothPrint();
 })();
 </script>
+<script src="./release-config.js"></script>
 <script id="v16Auth">
+if (window.LND_RELEASE_CONFIG?.authenticationEnabled !== false) {
 (()=>{
 const ROLE_PERMS={
  sysadmin:['*'],
@@ -1204,7 +1206,7 @@ function ensureMachineSpecsV163(){
  const defaults={W:{model:'HCW12CS',ratedCapacityKg:12,capacityKg:9,fuelType:'Electric',notes:'Shop maximum load 9kg to protect machine'},D:{model:'HCD12GS',ratedCapacityKg:12,capacityKg:9,fuelType:'LPG',notes:'Installed for LPG; shop maximum load 9kg'}};
  (state.machines||[]).forEach(m=>{if(!/^([WD])[123]$/.test(m.id))return;const d=defaults[m.type];if(!d)return;if(!m.brand||m.brand==='Haier')m.brand='Haier';if(!m.model)m.model=d.model;if(!m.ratedCapacityKg)m.ratedCapacityKg=d.ratedCapacityKg;if(!m.capacityKg||m.capacityKg>9)m.capacityKg=d.capacityKg;if(!m.fuelType)m.fuelType=d.fuelType;if(!m.notes)m.notes=d.notes});
 }
-function updateHeader(){const b=document.getElementById('sessionMenuBtn'),u=currentUser();if(!b)return;b.innerHTML=u?`${u.name} · ${roleLabel(u.role)}<div style="font-size:11px;opacity:.82;margin-top:2px">v16.5.13</div>`:`Signed out<div style="font-size:11px;opacity:.82;margin-top:2px">v16.5.13</div>`}
+function updateHeader(){const b=document.getElementById('sessionMenuBtn'),u=currentUser(),version=window.LND_RELEASE_CONFIG?.candidateId||'v16.5.13';if(!b)return;b.innerHTML=u?`${u.name} · ${roleLabel(u.role)}<div style="font-size:11px;opacity:.82;margin-top:2px">${version}</div>`:`Signed out<div style="font-size:11px;opacity:.82;margin-top:2px">${version}</div>`}
 function applyPermissions(){const u=currentUser();document.querySelectorAll('[data-screen]').forEach(b=>{const scr=b.dataset.screen;let show=true;if(scr==='servicesAdmin')show=!!u;if(scr==='audit')show=!!u&&hasPermission('audit.view');if(scr==='dashboard')show=!!u&&hasPermission('reports.view');if(scr==='operations'&&!operationsTrackingEnabled())show=false;b.style.display=show?'':'none'});const ua=document.getElementById('usersAccessSection');if(ua)ua.style.display=['sysadmin','owner'].includes(u?.role)||u?.role==='manager'&&hasPermission('users.manage_attendant')?'grid':'none';const sat=document.getElementById('sysAdminTestTools');if(sat)sat.style.display=u?.role==='sysadmin'?'block':'none';const ap=document.getElementById('invAddProduct'),ac=document.getElementById('invAddContainer');if(ap)ap.style.display=hasPermission('inventory.configure')?'':'none';if(ac)ac.style.display=hasPermission('inventory.configure')?'':'none';updateHeader();if(typeof initSettingsTabs==='function')initSettingsTabs();renderModularSettings();if(!hasPermission('reports.view')&&document.getElementById('dashboard')?.classList.contains('active'))showScreen('orders');checkoutDockSync()}
 function authLogo(){const src=document.querySelector('.top .logo-mark img')?.src;if(src)document.getElementById('authLogo').src=src}
 let authSelected='owner';
@@ -1233,6 +1235,7 @@ function allowedSettingsTabs(){const u=currentUser();if(!u)return new Set();if(u
 function initSettingsTabs(){const tabs=[...document.querySelectorAll('[data-settings-tab]')];if(!tabs.length)return;const allowed=allowedSettingsTabs();tabs.forEach(b=>b.style.display=allowed.has(b.dataset.settingsTab)?'':'none');document.querySelectorAll('[data-settings-panel]').forEach(p=>{if(!allowed.has(p.dataset.settingsPanel))p.classList.remove('active')});let active=sessionStorage.getItem('lndSettingsTab')||'general';if(!allowed.has(active))active='general';const show=id=>{if(!allowed.has(id))id='general';active=id;sessionStorage.setItem('lndSettingsTab',id);tabs.forEach(b=>b.classList.toggle('active',b.dataset.settingsTab===id));document.querySelectorAll('[data-settings-panel]').forEach(p=>p.classList.toggle('active',allowed.has(p.dataset.settingsPanel)&&p.dataset.settingsPanel===id));if(id==='general'||id==='operations')renderModularSettings();if(id==='services'){renderServiceAdmin();renderSupplyConfig()}if(id==='machines')renderMachineConfig();if(id==='access'){window.renderUsers?.();renderPerms()}};tabs.forEach(b=>b.onclick=()=>show(b.dataset.settingsTab));show(active)}
 ensureCoreState();localStorage.setItem('lndPublicDemo',JSON.stringify(state));renderServices();ensureAuth();document.getElementById('sessionMenuBtn').onclick=sessionMenu;document.getElementById('authSignIn').onclick=signIn;document.getElementById('authPin').addEventListener('keydown',e=>{if(e.key==='Enter')signIn()});document.getElementById('addUserBtn').onclick=addUser;renderUsers();renderPerms();applyPermissions();initSettingsTabs();applyDisplayDensity();window.renderPaymentSettings?.();if(!currentUser()||state.session.locked)showLogin();else{document.getElementById('authOverlay').style.display='none';renderAll();}
 })();
+}
 </script>
 <div id="cwEditor" hidden><div class="cw-dialog" role="dialog" aria-modal="true" aria-labelledby="cwEditorTitle"><h2 id="cwEditorTitle"></h2><div id="cwEditorBody" tabindex="-1"></div><div class="cw-actions"><button type="button" class="secondary" id="cwCancel">Cancel</button><button type="button" class="primary" id="cwDone">Done</button></div></div></div>
 <script id="lndTabletLandscapeBehaviorV2">
@@ -1453,4 +1456,4 @@ function applyEstablishmentSupport(){state.uiSettings=state.uiSettings||{};if(ty
 document.getElementById('inventoryModeSelect')?.addEventListener('change',()=>{});document.querySelector('#nav [data-screen="inventory"]')?.style.setProperty('display',mode()==='disabled'?'none':'');applyMode();
 })();
 </script>
-<script src="./v24.js"></script><script src="./v25.js"></script><script src="./v26.js"></script><script src="./v27.js"></script><script src="./inventory-engine.js"></script><script src="./inventory-redesign.js"></script><script src="./local-auth.js"></script><script src="./consumable-pricing-core.js"></script><script src="./consumable-pricing.js"></script>
+<script src="./v24.js"></script><script src="./v25.js"></script><script src="./v26.js"></script><script src="./v27.js"></script><script src="./inventory-engine.js"></script><script src="./inventory-redesign.js"></script><script src="./local-auth.js"></script><script src="./legacy-auth.js"></script><script src="./consumable-pricing-core.js"></script><script src="./consumable-pricing.js"></script>

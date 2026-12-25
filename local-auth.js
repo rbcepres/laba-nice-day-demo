@@ -1,3 +1,5 @@
+/* Enhanced PIN authentication is selected only by the immutable release configuration. */
+if (window.LND_RELEASE_CONFIG?.authenticationEnabled === true) {
 /* Interim v16.5.13 local operational authentication. This is not server-side security. */
 (() => {
   const key = 'lndPublicDemo';
@@ -301,3 +303,5 @@ window.passcodeApproval=async(title,body,actionLabel='Approve')=>{
   const grant=await window.lndFreshApproval?.(permission,title||'Restricted action');
   if(!grant)return null;window.lndRecordApproval?.(grant,permission==='customers.edit'?'CUSTOMER_UPDATED':'');return 'APPROVED';
 };
+
+}

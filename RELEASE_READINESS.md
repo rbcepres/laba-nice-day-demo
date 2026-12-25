@@ -140,3 +140,8 @@ Owner confirmed physical .35 Sections A–D PASS. Accepted candidate regression 
 **Hard gate before push:** owner must create a fresh backup from Stable Settings → Data Management → Export Backup, verify it is valid/non-empty, save a copy off-device and confirm it is accessible. Export JSON is unencrypted and sensitive. It omits GCash proof image blobs stored in IndexedDB. Do not clear/reset browser data or import DEV data.
 
 After confirmation: publish only the reviewed Stable release commit to `main`; verify Pages deployment and live HTML/assets/hashes, app and SW versions, manifest, service-worker control/update, offline reload, and two-way DEV/Stable storage isolation. Preserve .11 rollback. Rollback changes application files only; never roll back business data. Owner production smoke remains required.
+
+
+## Authentication activation deferral — separate candidate; Production still NO-GO
+
+The frozen `.13` candidate and auth-compatible rollback remain unchanged. A separate auth-deferred candidate `v16.5.13-auth-deferred.1` uses immutable `release-config.js`; disabled mode retains Stable `.12` local PIN and role controls without new credential migration or recovery writes. This does not make original `.12` business rollback fully compatible with `.13` pricing/actual-use snapshots. Keep the verified auth-compatible rollback and emergency existing-order-only policy. Final automated results are 42/42 disabled and 47 Node + 208 browser enabled. Physical PWA acceptance, fresh verified off-device backup, co-owner window and exact final Stable approval remain outstanding. See `AUTH_ACTIVATION_DEFERRED_HANDOVER.md`.

@@ -5,7 +5,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const owner = () => ['owner', 'sysadmin'].includes(window.currentUser?.()?.role);
-  const VERSION = 'v16.5.13';
+  const VERSION = window.LND_RELEASE_CONFIG?.candidateId || 'v16.5.13';
   window.__lndCandidateVersion = VERSION;
   const originalHeader = window.updateHeader;
   if (typeof originalHeader === 'function') window.updateHeader = function (...args) {
@@ -14,7 +14,7 @@
     return result;
   };
   const authBrand = $('#authOverlay .auth-brand');
-  if(authBrand)authBrand.innerHTML=authBrand.innerHTML.replace(/v16\.5\.12-dev\.2\.2\.26/g,VERSION);
+  if(authBrand)authBrand.innerHTML=authBrand.innerHTML.replace(/v16\.5\.12-dev\.2\.2\.26|v16\.5\.13/g,VERSION);
   const sessionMenu=$('#sessionMenuBtn');if(sessionMenu)sessionMenu.innerHTML=sessionMenu.innerHTML.replace(/v16\.5\.12-dev\.2\.2\.26/g,VERSION);
   const backupButton=$('#exportBackup');
   if(backupButton)backupButton.onclick=()=>{

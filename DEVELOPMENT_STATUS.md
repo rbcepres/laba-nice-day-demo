@@ -389,3 +389,8 @@ Candidate is still uncommitted beyond unverified checkpoint `79dc762`; no immuta
 - Candidate application has been production-normalized and reviewed; Node 40/40, Playwright 164/164, persisted Stable .11 upgrade 1/1. No release-critical test failure is known.
 - Publication is paused only for owner confirmation that a fresh Stable JSON backup has been exported, saved off-device and verified accessible. No push/deployment has occurred.
 - INT-01 Local Authentication remains open and excluded. Hybrid Lab remains paused. .36 UX requests remain separate and excluded.
+
+
+## Authentication activation deferral — verified candidate checkpoint
+
+Branch `feature/v16.5.13-auth-activation-flag`, worktree `/Users/rcepres/LND/worktrees/lnd-v16.5.13-auth-activation-flag`, based on frozen app `d4611941f0aa8928583a6959a5a0d0bed7bbfde0`. Candidate ID `v16.5.13-auth-deferred.1`; no shared DEV publication. Final managed evidence: auth smoke 4/4, auth-disabled 42/42, auth-enabled 47/47 Node and 208/208 Playwright, under `artifacts/tablet-ux/host-side-runs/20261225T111136Z-56463-auth-smoke`, `20261225T112756Z-60105-auth-disabled`, and `20261225T112854Z-60401-auth-enabled`. See `AUTH_ACTIVATION_DEFERRED_HANDOVER.md` for behavior, limits and physical gates.

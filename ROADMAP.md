@@ -320,3 +320,8 @@ Focused browser acceptance now passes **17/17** with one worker. Inventory scree
 ## Classic .12 promotion state (2026-12-19)
 
 The owner accepted DEV .35 physical Sections A–D. Stable .12 is prepared from the exact accepted app source, with only production version/cache and DEV-to-Stable branding normalization. No .36 enhancements or Local Authentication are included. The next action is the required fresh off-device Stable backup confirmation, then publish and verify. Preserve Stable .11 as application rollback. Keep INT-01 open; keep other deferred physical acceptance and .36 UX requests separately tracked.
+
+
+## Authentication activation deferral — 2026-12-25
+
+Owner deferred activation, not implementation. Isolated candidate `v16.5.13-auth-deferred.1` retains the enhanced auth code behind immutable release config and uses existing Stable `.12` PIN/role controls while disabled. Final managed tests: disabled 42/42; enabled 47 Node + 208 browser; physical acceptance pending. Production remains NO-GO. The former modal hold ended when this baseline was automated-verified; reconcile `feature/ux-modal-01` with the auth-deferred checkpoint before G01. See `AUTH_ACTIVATION_DEFERRED_HANDOVER.md`.
