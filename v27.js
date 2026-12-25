@@ -5,7 +5,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const owner = () => ['owner', 'sysadmin'].includes(window.currentUser?.()?.role);
-  const VERSION = 'v16.5.12';
+  const VERSION = 'v16.5.13';
   window.__lndCandidateVersion = VERSION;
   const originalHeader = window.updateHeader;
   if (typeof originalHeader === 'function') window.updateHeader = function (...args) {

@@ -1,3 +1,60 @@
+# Stable v16.5.13 production readiness — current assessment (2026-12-25)
+
+**Status: NO-GO.** No Stable deployment has been made. The isolated production candidate is based on accepted DEV `.21`; automated business/data upgrade checks pass, but rollback after local-auth migration cannot preserve staff sign-in against the current Stable `.12` application. Resolve this before scheduling promotion.
+
+## Candidate and provenance
+
+- Proposed version: `v16.5.13` (sequence follows Stable `v16.5.12`).
+- Stable baseline: `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` (`v16.5.12`).
+- Accepted DEV application: `a4d528b4d4cf0b3d0d3eee9c52a6bd4637ff1949` (`v16.5.13-dev.2.2.21`). Documentation/release checkpoint: `fd511d966d131f9c3d88c5f67e638e817749ba9f`.
+- The candidate is held on the isolated `release/stable-v16.5.13-candidate` branch. It uses the accepted `.21` application source, keeps the Stable manifest, production icons and `CNAME`, removes the DEV-only scroll diagnostic script, excludes its module from precache, and normalizes production version markers and the Stable worker cache to `.13`.
+- Diagnostic code only held gesture metadata in memory and exposed it for copy; it did not write diagnostic records to LocalStorage or IndexedDB. There is no diagnostic dataset to delete. No business storage was read or changed.
+- UX-MODAL-01 remains paused; INT-02 remains paused and excluded.
+
+## Fresh automated evidence
+
+Run `20261225T074324Z-30420-gated` used managed Chrome, a private profile, one Playwright worker and the synthetic Stable fixture at `/Users/rcepres/LND/worktrees/lnd-stable-v16.5.12-regression`.
+
+- Focused consumable-pricing/browser checks: 12/12 passed.
+- Inventory/pricing engine tests: 47/47 passed.
+- Cumulative Playwright suite: 204/204 passed.
+- The persisted `.12`-to-candidate synthetic upgrade test verifies transactions, payment history, customer, inventory, settings, printer settings, GCash proof and merchant QR blobs on the same origin; service-worker update/offline and `.12` code rollback are covered. These tests used synthetic records only.
+- A separate 1/1 synthetic rollback assessment confirmed the authentication incompatibility below. A passing result here means the incompatibility was reproduced and asserted, not that rollback is safe.
+
+Evidence is under `artifacts/tablet-ux/host-side-runs/20261225T074324Z-30420-gated/` and `artifacts/release-readiness/auth-rollback-clean/` in this candidate worktree. The existing `.21` owner acceptance remains authoritative; no physical acceptance is inferred from these browser tests.
+
+## Blocking rollback incompatibility
+
+Stable `.12` authenticates from the legacy `users[].pinHash` SHA-256 field. Candidate startup migrates that value to `legacyPinHash`; completing the required PIN setup replaces it with a PBKDF2 verifier and removes the legacy hash. Stable `.12` does not understand either candidate verifier and cannot authenticate the migrated account after rollback. The synthetic browser test confirmed the rollback app stays locked with no `pinHash`.
+
+The service-worker correction is in place: `.13` serves assets only from its own versioned cache and retains `.12`'s cache for a code rollback. The synthetic upgrade and rollback test passes for business data and app assets. This cache correction does **not** solve auth-data compatibility. Application rollback and data/auth rollback are separate.
+
+Recommended resolution: prepare a tested rollback build based on `.12` business behavior that can read the accepted `.13` credential format and identity/session rules, then use that as the rollback target. This preserves the accepted stronger credential scheme. Do not silently retain or regenerate weak SHA-256 PIN verifiers to make old `.12` work. After resolving the strategy, rerun focused legacy-user migration, owner recovery, staff access, post-upgrade-write rollback, service-worker/cache rollback and full regression tests. Until then, do not promote.
+
+The current suite verifies an upgrade from persisted `.12` state and the retention of historical records/media through asset changes. It does not claim that reverting app assets reverses any later business-data writes. A rollback window must stop shop writes, preserve a fresh current JSON export, deploy only a compatible app, keep the same origin storage, and verify the latest records and ledger before normal operation resumes. Never restore an old JSON snapshot over post-upgrade data as a code rollback step.
+
+## Backup coverage and pre-upgrade gate
+
+The mandatory backup is a fresh `.12` JSON export of the browser's LocalStorage business state, transferred to an owner-controlled encrypted off-device location and verified readable there. Treat it as confidential: the current legacy export may contain SHA-256 PIN verifiers. Do not send the file through chat or commit it.
+
+The JSON export excludes IndexedDB media: GCash proof image blobs and the merchant GCash QR image. This limitation is owner-accepted for this release. A same-origin asset-only upgrade does not clear those databases; the existing synthetic upgrade test confirms the blobs remain on that same browser profile. The export cannot restore them to a replacement tablet. Do not clear site data, uninstall/reset the PWA, or restore JSON during promotion.
+
+Before deployment, require all three owner gates: (1) coordinated closed-shop maintenance window and no concurrent orders/payments, (2) fresh verified off-device backup with the media limitation acknowledged, and (3) explicit final Stable deployment approval. These gates are not yet satisfied.
+
+## Post-deployment checks if the blocker is resolved and deployment is approved
+
+1. Confirm `v16.5.13`, `lnd-demo-v16.5.13`, Stable manifest/icons/custom domain and no DEV diagnostic asset.
+2. Confirm existing shop users, owner identity/recovery, customers, transactions, payments, inventory, settings, printer configuration and locally held media remain present; do not create synthetic Production records.
+3. Complete required PIN migration with the owner present; each existing user must be able to enroll or receive an authorized reset. Save the owner recovery code off the tablet before dismissing its setup prompt.
+4. Confirm cached offline reload and reconnect without lost or duplicated records, and check the printer connection without changing print configuration.
+5. Stop and preserve the device state if any identity, record, payment, stock or media discrepancy appears. Report by exception; do not reset or experiment with restore.
+
+## Current deployment reachability
+
+The accepted `.21` DEV publication and its physical acceptance are recorded in the DEV release evidence. Public endpoint reachability was not freshly verified during this readiness run, so final asset, manifest and service-worker checks at the public endpoints must be performed during the authorized deployment window. Stable has not been contacted with test data.
+
+---
+
 # LND Stable v16.5.10 — Accepted Production Baseline
 
 ## DEV .35 release verification — published successfully — 2026-12-18
