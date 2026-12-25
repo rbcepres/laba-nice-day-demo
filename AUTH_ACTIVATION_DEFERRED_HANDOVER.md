@@ -25,7 +25,9 @@ With authentication enabled, the existing `.13` implementation remains available
 - Local automated-test origin: `127.0.0.1:4176`; the physical acceptance origin/port `4174` is untouched.
 - Synthetic Stable fixture: `/Users/rcepres/LND/worktrees/lnd-stable-v16.5.12-regression`.
 
-The branch is isolated from the frozen candidate, rollback worktree and UX-MODAL-01 worktree. Its commit/bundle checkpoint is recorded in the next update after verification. Off-device encrypted preservation remains outstanding under the existing project policy.
+The branch is isolated from the frozen candidate, rollback worktree and UX-MODAL-01 worktree. Implementation/test checkpoint: `3cf9e56007d25eb6fe15680461bff8362fe16eb8`. The worktree’s Git common directory is persistent. A mode-0600 bundle is stored at `/Users/rcepres/LND/recovery/lnd-v16.5.13-auth-deferred-20261225.bundle`; `git bundle verify` passed and its explicit feature ref was restored into an independent temporary Git database, where the exact commit resolved and `git fsck --full --no-reflogs` passed. Bundle SHA-256: `81cba3ff38bbeab5a67806ea74f9ac651677b8ee32b12156b21a6452874cb259`.
+
+The three final stage evidence directories are also archived at `/Users/rcepres/LND/recovery/lnd-auth-deferred-verification-20261225.tar.gz` (SHA-256 `520fce200529cda56f0cc7843014bfd1bf7c7e4383d0898058c30c08597824e2`). This is an independent local copy on the same Mac, not off-device protection. No remote push was made because current remote deployment triggers were not freshly verified. Encrypted off-device preservation remains outstanding under the existing project policy.
 
 ## Fresh automated verification
 

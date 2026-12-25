@@ -5,3 +5,4 @@ artifacts/tablet-ux/playwright-output/
 artifacts/tablet-ux/playwright-results.json
 artifacts/tablet-ux/inventory-redesign/
 artifacts/tablet-ux/host-side-runs/
+artifacts/
