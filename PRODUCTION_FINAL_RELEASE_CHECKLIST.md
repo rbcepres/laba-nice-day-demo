@@ -5,11 +5,11 @@
 ## Exact release artifacts
 
 - Revised Production candidate: `v16.5.13-auth-deferred.2`, application and tests commit `d9a67fe6a8542704e9cee1dc02939603f9140876`, branch `release/v16.5.13-auth-deferred-final`, worktree `/Users/rcepres/LND/worktrees/lnd-v16.5.13-auth-deferred-final`.
-- Candidate readiness documentation checkpoint: `d3edb5b08549ccd160ed0292671135f240431197`.
+- Candidate readiness documentation checkpoint: `2067d12792519671fe5c49ee4e3bf96b22525edd`.
 - Owner-accepted DEV source baseline: `.23`, app commit `9edaa4e01af4f75f4c311d742e6ad0592a2b681e`. The candidate differs in release config, Production PWA identity/domain, version/cache metadata and asset-version query strings.
 - Original frozen authentication-enabled candidate: `v16.5.13`, app commit `d4611941f0aa8928583a6959a5a0d0bed7bbfde0` (preserved unchanged).
 - Temporary authentication-compatible recovery fallback: `v16.5.12-authcompat.1`, app commit `8d33bc2914558bf4d5cfec8bc0986815eb96392e` (preserved unchanged).
-- Candidate local recovery bundle: `/Users/rcepres/LND/recovery/lnd-production-auth-deferred-2-20261226.bundle`, mode 0600, independently fetched and `git fsck --full` verified; SHA-256 `b3406b9041260fa7f61d8d76219ea7d19b00a7ec56f3168039da2a36df5b33fa`. Encrypted off-device preservation remains outstanding.
+- Candidate local recovery bundle: `/Users/rcepres/LND/recovery/lnd-production-auth-deferred-2-final-20261226.bundle`, mode 0600, independently fetched and `git fsck --full` verified; SHA-256 `5e7e48fdea8e4e1069c20093691efd8a57488e0ef1fd40e5878b64fe1349671f`. Earlier non-overwriting bundle `/Users/rcepres/LND/recovery/lnd-production-auth-deferred-2-20261226.bundle` is also preserved. Encrypted off-device preservation remains outstanding.
 
 ## Verification and acceptance
 
