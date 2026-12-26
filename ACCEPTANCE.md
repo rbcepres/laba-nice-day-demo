@@ -465,6 +465,41 @@ Promotion bundle prepared from current Stable rollback commit `8495c3e58cd8fe8e9
 
 JSON backup warning: exported JSON is unencrypted and contains sensitive business data. GCash proof image blobs in IndexedDB are not included; existing same-origin media should remain through this application upgrade, but this backup cannot restore those images on another browser/device.
 
-## Stable v16.5.12 deployment verification — 2026-12-19
 
-Owner confirmed the fresh Stable v16.5.11 JSON backup was exported, verified, saved off-device and accessible before publication. Stable release commit `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` was pushed to `main`; GitHub Pages deployment `50440786651` completed successfully. `https://lnd.rbcepres.com/` returns v16.5.12 and the deployed HTML, worker, manifest, icons, logos, scripts, styles and inventory modules match commit `141ff41` byte-for-byte (SHA-256 verification). The manifest retains `Laba Nice Day Demo` / `LND Demo`, `./` start URL/scope and standalone display. Worker cache is `lnd-demo-v16.5.12`; the active page is controlled by `https://lnd.rbcepres.com/sw.js`. Isolated Chrome verified offline reload and a two-origin localStorage marker present only on Stable, not DEV. Stable branding has no DEV badge. Owner post-upgrade physical production smoke remains outstanding; do not infer it from these browser checks. Existing IndexedDB media and business data were not read, overwritten, cleared or restored.
+## Authentication activation deferral — automated evidence only
+
+The separate `v16.5.13-auth-deferred.1` candidate passed a four-test config smoke, 42/42 auth-disabled focused tests, and 47/47 Node plus 208/208 auth-enabled cumulative browser tests using managed Chrome and synthetic data. Tests verify enabled and disabled config, role boundaries, migration and offline cache identity. This is not physical PWA acceptance. Production remains NO-GO; the focused Android physical checklist must verify old PIN behavior, record/media preservation, rollback-supported existing orders, offline reload and forward recovery. Full evidence paths are in `AUTH_ACTIVATION_DEFERRED_HANDOVER.md`.
+
+
+## 2026-12-26 reconciliation — accepted DEV .23 and revised Production candidate
+
+Owner accepted hosted DEV `v16.5.13-dev.2.2.23`: Version, Edit User/PIN reset, default consumables, premium pricing, saved order/usage, data preservation/offline all PASS. The owner also accepted the unchanged affected scenarios from `.22`. This closes AUTH-DEFERRAL implementation and applicable physical acceptance. Enhanced authentication is retained and deferred for Production, not abandoned; its enabled-mode tests and future activation/recovery records remain.
+
+The distinct revised Production candidate is `v16.5.13-auth-deferred.2`, branch `release/v16.5.13-auth-deferred-final`, commit `d9a67fe6a8542704e9cee1dc02939603f9140876`, worktree `/Users/rcepres/LND/worktrees/lnd-v16.5.13-auth-deferred-final`. Git common directory is `/Users/rcepres/LND/laba-nice-day-demo/.git`. The prior `.1` checkpoint `dffe320ba5e0ca666aee22c3ac0b34b25aca24a5` and original frozen authentication-enabled `.13` candidate `d4611941f0aa8928583a6959a5a0d0bed7bbfde0` are preserved. Candidate release config is immutable and sets `authenticationEnabled: false`; the retained auth implementation can be enabled only by a future release configuration and separate owner approval.
+
+Candidate source is reconciled to the accepted `.23` application. Environment-only differences are Production branding/configuration/versioning. The added asset URL query version and matching service-worker precache URLs isolate `.13` assets from the `.12-authcompat.1` worker during rollback. A verified same-origin test caught the former unversioned-cache collision; the correction was tested against the exact synthetic auth-compatible rollback artifact. No live data or Stable environment was used.
+
+Fresh managed Chrome evidence, one worker and synthetic persisted fixtures:
+
+- Authentication-disabled focused cumulative suite: **53/53 PASS**, `artifacts/tablet-ux/host-side-runs/20261226T015824Z-44700-auth-disabled`.
+- Authentication-enabled engine suite: **47/47 PASS**; cumulative browser suite: **219/219 PASS**, `artifacts/tablet-ux/host-side-runs/20261226T020436Z-46375-auth-enabled`. It used the exact auth-compatible rollback fixture for the same-origin transition case.
+- Exact `.12-authcompat.1` upgrade/cache/rollback/credential/role/data/media test: **1/1 PASS**, `artifacts/tablet-ux/host-side-runs/20261226T020938Z-47718-rollback-compat`.
+- `git diff --check`, JavaScript syntax checks and shell syntax check passed.
+
+**Production remains NO-GO.** Required owner actions: fresh verified off-device shop business-data backup; co-owner coordination and agreed maintenance window; review of exact artifacts/runbook and stop conditions; explicit release-specific Stable deployment approval. The JSON export excludes IndexedDB GCash proof images and the merchant GCash QR image. Existing media must be preserved by the same-origin upgrade; the JSON export alone cannot restore it. Physical rollback and forward-recovery rehearsal remains **NOT TESTED — owner-approved exception**, with automated rollback evidence retained. During emergency rollback, use only verified existing-order operations; normally pause new orders; any temporary `.12` new-order pricing requires explicit owner authorization and co-owner/attendant notice; never reprice recovery-period orders on forward recovery. No Stable deployment is authorized.
+
+UX-MODAL-01 remains separate. G01 `.24` is based on `.23` and is published for review; `.24` physical acceptance is pending. The newly verified asset-query/cache isolation correction must be reconciled into G01 before its physical acceptance. G02 remains gated on G01 owner acceptance. No modal changes are included in this Production candidate. INT-02 remains paused. Encrypted off-device preservation of private recovery material remains outstanding.
+
+
+## G01 .25 publication update — 2026-12-26
+
+After the G01 cache-isolation reconciliation and passing applicable automated checks, G01 `.25` was fast-forwarded to shared DEV `main` as commit `c042757532a6ba0ea806b910ff5bf38fac45794a`, parent `.24` checkpoint `7d8df89577bacf0efc4677e632f995f311a3bf11`. GitHub Pages workflow `51884160111` succeeded. Live app, service worker, release config, manifest and foundation CSS/JS matched the commit byte-for-byte. DEV reports `.25`, authentication activation disabled. The owner physical G01 checklist is `UXM_G01_DEV25_PHYSICAL_ACCEPTANCE.md`; physical acceptance is still pending and G02 remains gated.
+
+Production candidate `.2` is unchanged and contains no UX-MODAL-01 UI work. Production remains NO-GO pending the fresh verified off-device backup, co-owner/maintenance coordination and explicit Stable approval. Rollback rehearsal remains NOT TESTED — owner-approved exception.
+
+
+## Recovery and G01 publication reconciliation — 2026-12-26
+
+Latest readiness documentation checkpoint is `2067d12792519671fe5c49ee4e3bf96b22525edd`; the Production application candidate remains `d9a67fe6a8542704e9cee1dc02939603f9140876`. Updated candidate bundle `/Users/rcepres/LND/recovery/lnd-production-auth-deferred-2-final-20261226.bundle` was independently restored and passed `git fsck --full`; SHA-256 `5e7e48fdea8e4e1069c20093691efd8a57488e0ef1fd40e5878b64fe1349671f`. The earlier verified candidate bundle is preserved.
+
+G01 `.25` is published to DEV as app commit `c042757532a6ba0ea806b910ff5bf38fac45794a`; Pages workflow `51884160111` succeeded and live application/service-worker/config/manifest/foundation files matched the commit. G01 physical owner acceptance remains pending, and G02 remains gated. This does not alter the Production candidate or its NO-GO disposition.

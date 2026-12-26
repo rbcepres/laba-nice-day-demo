@@ -335,7 +335,7 @@
       if (!result?.ok) return result || resultError('NO_RESULT', 'Inventory operation did not produce a result');
       const invalid = validateInventory(draft);
       if (invalid) return resultError('INVALID_STATE', invalid);
-      const record = { operationId: op.operationId, action: op.action, actor: String(op.actor || 'Unknown'), timestamp: now(), reason: String(op.reason || ''), result: clone(result) };
+      const record = { operationId: op.operationId, action: op.action, actor: String(op.actor || 'Unknown'), timestamp: now(), reason: String(op.reason || ''), ...(op.authorization&&typeof op.authorization==='object'?{authorization:{actorId:String(op.authorization.actorId||''),approverId:String(op.authorization.approverId||'')}}:{}), result: clone(result) };
       draft.operations[op.operationId] = record;
       try { persist(clone(draft), { ...record }); }
       catch (error) { return resultError('PERSIST_FAILED', error?.message || 'Inventory persistence failed; prior state is retained'); }
@@ -439,7 +439,7 @@
           if (!UNITS.has(baseUnit)) return resultError('INVALID_UNIT', 'Choose a supported base unit');
           const low = config.lowStockTicks ?? 0, approaching = config.approachingLowTicks ?? 0;
           if (!Number.isSafeInteger(low) || low < 0 || !Number.isSafeInteger(approaching) || approaching < low) return resultError('INVALID_THRESHOLD', 'Stock thresholds are invalid');
-          const item = { id, name: String(config.name || '').trim(), category: String(config.category || 'Other').trim(), baseUnit, lowStockTicks: low, approachingLowTicks: approaching, active: true, preferredPackageId: null, consumption: clone(config.consumption || null) };
+          const item = { id, name: String(config.name || '').trim(), category: String(config.category || 'Other').trim(), baseUnit, lowStockTicks: low, approachingLowTicks: approaching, active: true, preferredPackageId: null, consumption: clone(config.consumption || null), pricing: clone(config.pricing || null) };
           if (!item.name) return resultError('NAME_REQUIRED', 'Product name is required');
           if (draft.products.some(existing => existing.active !== false && normalizeName(existing.name) === normalizeName(item.name))) return resultError('DUPLICATE_PRODUCT_NAME', 'An active stock item already uses this product name');
           draft.products.push(item); draft.balances[id] = makeBalance();
@@ -468,6 +468,7 @@
           item.baseUnit = changes.baseUnit || item.baseUnit;
           item.lowStockTicks = low; item.approachingLowTicks = approaching;
           if ('consumption' in changes) item.consumption = clone(changes.consumption);
+          if ('pricing' in changes) item.pricing = clone(changes.pricing);
           if (Object.hasOwn(changes, 'preferredPackageId')) {
             const preferred = changes.preferredPackageId == null || changes.preferredPackageId === '' ? null : String(changes.preferredPackageId);
             if (preferred && draft.mode !== 'packaged') return resultError('MODE_REQUIRES_PACKAGED', 'Preferred packaging can be set only in Packaged mode');
@@ -928,7 +929,8 @@
           active: old.archived !== true,
           preferredPackageId: old.preferredPackageId || old.defaultPackageId || null,
           ...(old.archived ? { archivedAt: old.archivedAt || null } : {}),
-          consumption: clone(old.consumptionRule || old.basicUsagePerLoad || old.usagePerLoad || null)
+          consumption: clone(old.consumptionRule || old.basicUsagePerLoad || old.usagePerLoad || null),
+          pricing: clone(old.pricing || null)
         });
         const counts = {};
         for (const item of balance.packages) {
