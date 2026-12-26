@@ -9,7 +9,7 @@ const key = 'lndPublicDemo';
 const enabledConfig = `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'test-auth-enabled', authenticationEnabled: true });`;
 
 async function openWithAuthMode(page, enabled) {
-  await page.route('**/release-config.js', route => route.fulfill({
+  await page.route('**/release-config.js*', route => route.fulfill({
     status: 200,
     contentType: 'text/javascript',
     body: enabled ? enabledConfig : `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'v16.5.13-auth-deferred.2', authenticationEnabled: false });`
@@ -154,7 +154,7 @@ test('disabled compatibility approval keeps candidate destructive actions behind
 
 test('disabled-to-enabled activation migrates synthetic auth state without altering business records', async ({ page, browser }) => {
   let enabled = false;
-  await page.route('**/release-config.js', route => route.fulfill({
+  await page.route('**/release-config.js*', route => route.fulfill({
     status: 200,
     contentType: 'text/javascript',
     body: enabled ? enabledConfig : `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'test-auth-disabled', authenticationEnabled: false });`
@@ -185,7 +185,7 @@ test('disabled-to-enabled activation migrates synthetic auth state without alter
   try {
     await upgradedContext.addInitScript(({ storageKey, serialized }) => localStorage.setItem(storageKey, serialized), { storageKey: key, serialized: savedSyntheticState });
     const upgradedPage = await upgradedContext.newPage();
-    await upgradedPage.route('**/release-config.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: enabledConfig }));
+    await upgradedPage.route('**/release-config.js*', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: enabledConfig }));
     await upgradedPage.goto('/');
     await upgradedPage.waitForFunction(k => JSON.parse(localStorage.getItem(k)).authDefaultsVersion === 6, key);
     const migrated = await upgradedPage.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
@@ -236,7 +236,7 @@ test('enabled-to-disabled transition preserves and accepts an enhanced credentia
   await seedPersistedV6MixedCredentials(page);
   const before = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
   await page.evaluate(() => { state.session = { userId: null, shiftUserId: null, shiftStart: null, locked: true }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
-  await page.route('**/release-config.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'v16.5.13-auth-deferred.2', authenticationEnabled: false });` }));
+  await page.route('**/release-config.js*', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'v16.5.13-auth-deferred.2', authenticationEnabled: false });` }));
   await page.reload();
   expect(await page.evaluate(() => window.LND_RELEASE_CONFIG.authenticationEnabled)).toBe(false);
   await page.locator('#authUserList [data-auth-user="migrated-owner"]').click();
@@ -407,7 +407,7 @@ test('disabled release continues existing lockout protection for enhanced creden
 
 test('disabled-to-enabled activation preserves already migrated credentials and business records', async ({ page, browser }) => {
   let enabled = false;
-  await page.route('**/release-config.js', route => route.fulfill({
+  await page.route('**/release-config.js*', route => route.fulfill({
     status: 200,
     contentType: 'text/javascript',
     body: enabled ? enabledConfig : `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'test-auth-disabled', authenticationEnabled: false });`
@@ -425,7 +425,7 @@ test('disabled-to-enabled activation preserves already migrated credentials and 
   try {
     await activated.addInitScript(({ storageKey, data }) => localStorage.setItem(storageKey, data), { storageKey: key, data: serialized });
     const activatedPage = await activated.newPage();
-    await activatedPage.route('**/release-config.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: enabledConfig }));
+    await activatedPage.route('**/release-config.js*', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: enabledConfig }));
     await activatedPage.goto('/');
     const state = await activatedPage.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
     expect(state.authDefaultsVersion).toBe(6);

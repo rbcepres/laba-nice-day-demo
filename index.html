@@ -299,8 +299,8 @@ body.keyboard-open #pos.screen.active{scroll-padding-bottom:calc(var(--lnd-dock-
 @media(max-width:820px){#customers .customers-toolbar{display:block}#customers .customers-toolbar>h2{margin:0 0 8px}#customers .customers-tools{grid-template-columns:minmax(0,1fr) auto;gap:8px}#customers .customers-table-card{overflow-x:auto}#customers .customers-table-card .table{min-width:760px}}
 @media(max-width:420px){#customers .customers-tools{grid-template-columns:minmax(0,1fr)}#customers #addCustomerBtn{width:100%}}
 </style>
-<link rel="stylesheet" href="./v24.css">
-<link rel="stylesheet" href="./v25.css"><link rel="stylesheet" href="./v26.css">
+<link rel="stylesheet" href="./v24.css?v=v16.5.13-auth-deferred.2">
+<link rel="stylesheet" href="./v25.css?v=v16.5.13-auth-deferred.2"><link rel="stylesheet" href="./v26.css?v=v16.5.13-auth-deferred.2">
 
 <style id="lndDevBrandingStyles">.lnd-dev-indicator{display:none;align-items:center;justify-content:center;background:#f97316;color:#fff;border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:3px 7px;font-size:10px;line-height:1;font-weight:900;letter-spacing:.06em;box-shadow:0 1px 4px #102b4633}html[data-lnd-environment="dev"] .lnd-dev-indicator{display:inline-flex}@media(max-width:520px){.lnd-dev-indicator{font-size:9px;padding:3px 5px}}</style>
 <script id="lndEnvironmentBranding">(function(){const isDevPath=()=>{const path=location.pathname.replace(/\/+$/,'');const host=location.hostname.toLowerCase();return path.split('/').includes('laba-nice-day-demo-dev')&&(['rbcepres.github.io','localhost','127.0.0.1'].includes(host))};window.lndApplyEnvironmentBranding=function(){const dev=isDevPath();document.documentElement.dataset.lndEnvironment=dev?'dev':'production';const icon=document.querySelector('link[rel="icon"]'),apple=document.querySelector('link[rel="apple-touch-icon"]'),appleTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(dev){document.title='Laba Nice Day DEV';if(icon)icon.href='./dev-favicon.png';if(apple)apple.href='./dev-icon-192.png';if(appleTitle)appleTitle.content='LND DEV'}else{document.title='Laba Nice Day';if(icon)icon.href='./icon-192.png';if(apple)apple.href='./icon-192.png';if(appleTitle)appleTitle.content='Laba Nice Day Demo'}};window.lndApplyEnvironmentBranding()})();</script>
@@ -1161,7 +1161,7 @@ window.renderPrintSettings=function(){prevRenderPrintSettings();bindBluetoothPri
 bindBluetoothPrint();
 })();
 </script>
-<script src="./release-config.js"></script>
+<script src="./release-config.js?v=v16.5.13-auth-deferred.2"></script>
 <script id="v16Auth">
 if (window.LND_RELEASE_CONFIG?.authenticationEnabled !== false) {
 (()=>{
@@ -1456,4 +1456,4 @@ function applyEstablishmentSupport(){state.uiSettings=state.uiSettings||{};if(ty
 document.getElementById('inventoryModeSelect')?.addEventListener('change',()=>{});document.querySelector('#nav [data-screen="inventory"]')?.style.setProperty('display',mode()==='disabled'?'none':'');applyMode();
 })();
 </script>
-<script src="./v24.js"></script><script src="./v25.js"></script><script src="./v26.js"></script><script src="./v27.js"></script><script src="./inventory-engine.js"></script><script src="./inventory-redesign.js"></script><script src="./credential-verifier.js"></script><script src="./local-auth.js"></script><script src="./legacy-auth.js"></script><script src="./consumable-pricing-core.js"></script><script src="./consumable-pricing.js"></script>
+<script src="./v24.js?v=v16.5.13-auth-deferred.2"></script><script src="./v25.js?v=v16.5.13-auth-deferred.2"></script><script src="./v26.js?v=v16.5.13-auth-deferred.2"></script><script src="./v27.js?v=v16.5.13-auth-deferred.2"></script><script src="./inventory-engine.js?v=v16.5.13-auth-deferred.2"></script><script src="./inventory-redesign.js?v=v16.5.13-auth-deferred.2"></script><script src="./credential-verifier.js?v=v16.5.13-auth-deferred.2"></script><script src="./local-auth.js?v=v16.5.13-auth-deferred.2"></script><script src="./legacy-auth.js?v=v16.5.13-auth-deferred.2"></script><script src="./consumable-pricing-core.js?v=v16.5.13-auth-deferred.2"></script><script src="./consumable-pricing.js?v=v16.5.13-auth-deferred.2"></script>

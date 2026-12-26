@@ -11,10 +11,17 @@ test('minimal managed-browser application smoke loads the isolated synthetic LND
 });
 
 async function ownerSession(page){
-  const authEnabled=await page.evaluate(()=>window.LND_RELEASE_CONFIG?.authenticationEnabled===true);
-  if(!authEnabled){
+  const config=await page.evaluate(()=>window.LND_RELEASE_CONFIG||null);
+  if(config?.authenticationEnabled===false){
     await page.evaluate(()=>{const owner=state.users.find(user=>user.role==='owner');state.session={userId:owner.id,shiftUserId:owner.id,shiftStart:Date.now(),locked:false};save();});
     await page.reload();
+    await expect(page.locator('#authOverlay')).toBeHidden();
+    return;
+  }
+  if(!config){
+    await page.locator('#authUserList button').filter({hasText:'Owner'}).first().click();
+    await page.locator('#authPin').fill('567890');
+    await page.locator('#authSignIn').click();
     await expect(page.locator('#authOverlay')).toBeHidden();
     return;
   }

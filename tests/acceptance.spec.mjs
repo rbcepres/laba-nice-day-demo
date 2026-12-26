@@ -621,7 +621,7 @@ test('Printer Bridge UI calls only the synthetic status, test-job and drawer end
   expect(calls.filter(call => call.path === '/status').length).toBeGreaterThan(0);
 });
 
-test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser restart, worker replacement, and code rollback', async ({ page, browser }) => {
+test('synthetic Stable v16.5.12 data survives candidate upgrade, worker replacement, and authentication-compatible code rollback', async ({ page, browser }) => {
   await page.goto('/upgrade/');
   await page.waitForFunction(key => !!localStorage.getItem(key), storageKey);
   await page.evaluate(async () => {
@@ -717,7 +717,8 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   expect(merchantBefore).toMatchObject({ id: 'merchant-gcash-qr', type: 'image/png' });
   expect(merchantBefore.size).toBeGreaterThan(0);
   const stableCaches = await page.evaluate(() => caches.keys());
-  expect(stableCaches).toContain('lnd-demo-v16.5.12');
+  const rollbackCacheName = process.env.LND_STABLE_CACHE_NAME || 'lnd-demo-v16.5.12';
+  expect(stableCaches).toContain(rollbackCacheName);
 
   await page.request.post('/__test__/upgrade-candidate');
   await page.evaluate(async () => {
@@ -739,7 +740,7 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   const candidateCaches = await page.evaluate(() => caches.keys());
   const candidateCache = candidateCaches.find(name => name === 'lnd-demo-v16.5.13-auth-deferred-2');
   expect(candidateCache).toBeTruthy();
-  expect(candidateCaches).toContain('lnd-demo-v16.5.12');
+  expect(candidateCaches).toContain(rollbackCacheName);
   expect(candidateCaches).toContain('lnd-demo-v16.5.13-auth-deferred-2');
   await page.reload();
   expect(await page.evaluate(() => window.__lndCandidateVersion)).toBe('v16.5.13-auth-deferred.2');
@@ -755,6 +756,22 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   expect(upgraded.printSettings).toMatchObject({ transport: 'bridge', paperWidthMm: 80, receiptShopName: 'Synthetic Upgrade Shop' });
   expect(await readSyntheticProof(page)).toMatchObject({ id: 'synthetic-upgrade-proof', type: 'image/png' });
   expect(await readSyntheticMerchantQr(page)).toEqual(merchantBefore);
+
+  // A migrated account written while authentication is disabled must remain
+  // usable by the .12 authentication-compatible recovery build.
+  const migratedCredential = await page.evaluate(async key => {
+    const current = JSON.parse(localStorage.getItem(key));
+    const pin = '246810';
+    const salt = Uint8Array.from({ length: 16 }, (_, index) => index + 23);
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+    const verifier = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, material, 256));
+    const encode = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    const credential = { version: 1, algorithm: 'PBKDF2-HMAC-SHA-256', iterations: 600000, salt: encode(salt), verifier: encode(verifier) };
+    current.users.push({ id: 'synthetic-migrated-attendant', name: 'Synthetic Migrated Attendant', role: 'attendant', active: true, credential, pinSetupRequired: false, mustChangePin: false, authFailures: 0, authLockLevel: 0, authLockedUntil: 0 });
+    current.session = { userId: null, shiftStart: null, shiftUserId: null, locked: true };
+    localStorage.setItem(key, JSON.stringify(current));
+    return credential;
+  }, storageKey);
 
   // Represent a legitimate record written while the new application is active.
   // The snapshot fields are deliberately retained as historical data on rollback.
@@ -808,4 +825,17 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   expect(rolledBack.printSettings).toMatchObject({ transport: 'bridge', paperWidthMm: 80, receiptShopName: 'Synthetic Upgrade Shop' });
   expect(await readSyntheticProof(page)).toMatchObject({ id: 'synthetic-upgrade-proof', type: 'image/png' });
   expect(await readSyntheticMerchantQr(page)).toEqual(merchantBefore);
+  expect(rolledBack.users).toContainEqual(expect.objectContaining({ id: 'synthetic-migrated-attendant', credential: migratedCredential }));
+  expect(rolledBack.users.find(user => user.id === 'synthetic-migrated-attendant')).toMatchObject({ pinSetupRequired: false, mustChangePin: false });
+  expect(rolledBack.users.find(user => user.id === 'synthetic-migrated-attendant')).not.toHaveProperty('pinHash');
+  const rollbackAuthRuntime = await page.evaluate(() => ({ verifier: typeof window.verifyLndUserPin, crypto: typeof window.lndLocalAuthCrypto, scripts: [...document.scripts].map(script => script.src).filter(src => src.includes('local-auth')),
+    resources: performance.getEntriesByType('resource').map(entry => entry.name).filter(name => name.includes('local-auth')) }));
+  expect(rollbackAuthRuntime, 'rollback authentication verifier loaded').toMatchObject({ verifier: 'function', crypto: 'object' });
+  expect(await page.evaluate(() => window.verifyLndUserPin?.(state.users.find(user => user.id === 'synthetic-migrated-attendant'), '246810'))).toBeTruthy();
+  await expect(page.locator('#authOverlay')).toBeVisible();
+  await page.locator('#authUserList button').filter({ hasText: 'Synthetic Migrated Attendant' }).click();
+  await page.locator('#authPin').fill('246810');
+  await page.locator('#authSignIn').click();
+  await expect(page.locator('#authOverlay')).toBeHidden();
+  expect(await page.evaluate(() => ({ role: window.currentUser()?.role, canAdjustStock: window.hasPermission?.('inventory.adjust') }))).toEqual({ role: 'attendant', canAdjustStock: false });
 });
