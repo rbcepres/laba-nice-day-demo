@@ -1,6 +1,6 @@
 # v16.5.13 Production release checklist
 
-**Current disposition: NO-GO.** Stable is unchanged. This checklist does not authorize a Stable deployment.
+**Candidate readiness: READY for deployment review, with the owner-approved exceptions below.** Stable is unchanged. This checklist does not itself publish or promote Stable.
 
 ## Exact release artifacts
 
@@ -21,6 +21,31 @@
 - The new query-qualified app assets prevent the candidate worker from serving its newer scripts to rollback HTML. Synthetic tests retained LocalStorage business snapshots, IndexedDB proof/merchant QR records, credential verification and role restrictions.
 - Physical rollback/forward-recovery rehearsal: **NOT TESTED — owner-approved exception**. This is not a passed physical test. Automated rollback evidence and the recovery artifact/runbook remain.
 - DEV `.23` physical acceptance is accepted. No additional physical business-rule retest is requested for unchanged app behavior. Release/install/cache observations remain subject to the coordinated post-deployment checks below.
+
+## Owner-approved release exceptions (2026-12-26)
+
+The owner waived these tablet-dependent prerequisites for this release. Each is an exception, not a passed verification:
+
+- Fresh verified off-device shop business-data backup: **WAIVED — NOT TESTED**.
+- Physical GCash proof and merchant QR preservation checks: **WAIVED — NOT TESTED**.
+- Co-owner coordination: **WAIVED — NOT COMPLETED**.
+- Coordinated maintenance window: **WAIVED — NOT COMPLETED**.
+- Physical rollback and forward-recovery rehearsal: **WAIVED — NOT TESTED**.
+- Encrypted off-device preservation of release/recovery artifacts as a deployment prerequisite: **WAIVED — NOT COMPLETED**. Local owner-only recovery artifacts and automated evidence remain intact.
+- Physical post-deployment verification: **DEFERRED** until the shop tablet becomes accessible.
+
+The owner acknowledged the business-data and media recovery risk of proceeding without a fresh verified backup. The business-data JSON export excludes GCash proof images and the merchant QR, so neither the local synthetic IndexedDB tests nor the JSON file can prove or restore those live media. The application-only upgrade is designed to retain same-origin browser data, and synthetic same-origin checks passed, but physical live media preservation remains unverified. Do not clear browser storage, reset data, force PWA reinstallation, import a backup, or run synthetic transactions on the shop tablet.
+
+## Remote source and deployment checks
+
+- The latest GitHub `main` commit is `c271e4c5bdeb74824d680e93cefbc7e39ea43e39` (“Record Stable v16.5.12 deployment verification”); the current `main` service worker declares cache `lnd-demo-v16.5.12`. The known Stable baseline is therefore `.12`.
+- The Production candidate release branch is local and was not found on GitHub. No candidate files have been published and no Pages deployment has been triggered.
+- Candidate `release-config.js` identifies `v16.5.13-auth-deferred.2` and sets `authenticationEnabled: false`. Its worker uses cache `lnd-demo-v16.5.13-auth-deferred-2` and version-qualified asset requests. Automated same-origin candidate-to-authcompat rollback coverage passed 1/1, including preservation of synthetic LocalStorage and IndexedDB records.
+- Remote post-deployment smoke is **PENDING DEPLOYMENT**. It must check the public version, worker/cache, normal reload, versioned app assets, and offline reload after any authorized promotion. Direct public HTTP/DNS was unavailable from the current Mac execution context during this check; use the public endpoint during remote post-deployment verification.
+
+## Deployment authorization
+
+The owner has approved the exceptions above and identified the exact candidate. The earlier release rule still requires explicit release-specific authorization to publish Stable. No Stable deployment has occurred. Once that authorization is given, execute only the reviewed promotion of `v16.5.13-auth-deferred.2` from application commit `d9a67fe6a8542704e9cee1dc02939603f9140876`, then perform the remote smoke checks above. Physical post-deployment checks remain deferred by owner decision.
 
 ## Required before Stable deployment
 
