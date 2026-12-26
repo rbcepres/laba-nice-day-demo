@@ -10,6 +10,7 @@
 - Original frozen authentication-enabled candidate: `v16.5.13`, app commit `d4611941f0aa8928583a6959a5a0d0bed7bbfde0` (preserved unchanged).
 - Temporary authentication-compatible recovery fallback: `v16.5.12-authcompat.1`, app commit `8d33bc2914558bf4d5cfec8bc0986815eb96392e` (preserved unchanged).
 - Candidate local recovery bundle: `/Users/rcepres/LND/recovery/lnd-production-auth-deferred-2-final-20261226.bundle`, mode 0600, independently fetched and `git fsck --full` verified; SHA-256 `5e7e48fdea8e4e1069c20093691efd8a57488e0ef1fd40e5878b64fe1349671f`. Earlier non-overwriting bundle `/Users/rcepres/LND/recovery/lnd-production-auth-deferred-2-20261226.bundle` is also preserved. Encrypted off-device preservation remains outstanding.
+- Combined local recovery bundle: `/Users/rcepres/LND/recovery/lnd-production-auth-deferred-2-plus-authcompat-20261226.bundle`, mode 0600, SHA-256 `9ea2857ed7797f60390147b846bb55c5c10642ca3e9e455ec62585c75d088d13`. Independently cloned from the bundle; both candidate `d9a67fe6a8542704e9cee1dc02939603f9140876` and rollback `8d33bc2914558bf4d5cfec8bc0986815eb96392e` objects were present and `git fsck --full` completed. This is still local and unencrypted; it does not satisfy off-device preservation.
 
 ## Verification and acceptance
 
@@ -24,10 +25,12 @@
 ## Required before Stable deployment
 
 1. The shop owner and co-owner confirm the current shop is ready for an upgrade and select a maintenance window.
-2. Immediately before the window, export a fresh business-data JSON backup from the live Stable app. Verify the file is present, valid and available from a separate device/off-device location. Use secure encrypted storage. Do not reset, restore, or run synthetic transactions on the shop tablet.
+2. Immediately before the window, the shop owner exports a fresh business-data JSON backup from the live Stable app. Allow about 10–15 minutes; use the shop tablet and its normal browser/PWA profile. In the app, open **Settings → Data Management → Export Backup**. Wait for the download, then use the tablet's Files/Downloads view to confirm a new, non-empty JSON file with the current time. Do not edit it or send it through chat. Transfer it to an owner-controlled encrypted off-device location and confirm the copy is present and readable there; a separate phone or computer is sufficient, and Mac/USB access is not required if an approved encrypted transfer method is available. Keep the backup confidential because exports can contain credential verifiers. If no encrypted off-device destination is available, stop before deployment.
 3. State the backup limitations before proceeding: JSON excludes GCash proof images in IndexedDB and the merchant GCash QR image. Existing same-origin media must survive the update; the JSON file alone cannot restore it.
 4. Confirm the candidate, recovery artifact, publication target, stop conditions and rollback runbook with the owner. Obtain explicit release-specific Stable deployment approval.
 5. Record the exact deployment and recovery artifacts used. Preserve the current Stable application and all live browser data.
+
+Before the maintenance window, verify that any existing merchant QR image is visible in the app and that existing GCash proof images can be opened from their payment records. This is a preservation check, not an export: the media remains in same-origin IndexedDB. During upgrade and recovery, do not clear site data, remove/reinstall the PWA, switch origins, or import a backup. After the update, verify the same QR and proof images remain available. If either is missing, stop; the JSON export cannot restore it. No reset or restore rehearsal is permitted on the live tablet.
 
 ## Deployment verification and stop conditions
 
