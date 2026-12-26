@@ -1,5 +1,5 @@
-/* Read-only verifier for the credential formats already stored by LND.
-   It performs no enrollment, migration, session handling, or authorization. */
+/* Read-only credential verification and backup-snapshot helpers.
+   They perform no enrollment, migration, session handling, or authorization. */
 (() => {
   const text = new TextEncoder();
   const isEnhanced = user => !!user?.credential && typeof user.credential === 'object';
@@ -40,5 +40,15 @@
     const hash = typeof user.pinHash === 'string' ? user.pinHash : user.legacyPinHash;
     return verifyLegacy(pin, hash);
   }
+  window.lndCredentialFreeState = source => {
+    const copy = structuredClone(source);
+    copy.session = { userId: null, shiftUserId: null, shiftStart: null, locked: true };
+    for (const account of copy.users || []) {
+      for (const field of ['pinHash', 'legacyPinHash', 'credential', 'recoveryVerifier', 'authFailures', 'authLockLevel', 'authLockedUntil']) delete account[field];
+      account.pinSetupRequired = true;
+      account.mustChangePin = true;
+    }
+    return copy;
+  };
   window.lndCredentialFormatVerifier = Object.freeze({ isEnhanced, verify });
 })();

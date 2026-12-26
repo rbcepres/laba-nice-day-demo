@@ -465,12 +465,14 @@
   }
   function resetInventoryBackup(){
     const stamp=new Date().toISOString();
-    window.audit?.('INVENTORY_RESET_BACKUP_EXPORTED','inventory','inventory',`Full application backup exported before inventory reset · ${stamp}`);
-    if(typeof window.lndCredentialFreeState!=='function')throw Error('Credential-safe backup export is unavailable');
+    const backupData=window.LND_RELEASE_CONFIG?.authenticationEnabled===true
+      ? (typeof window.lndCredentialFreeState==='function'?window.lndCredentialFreeState(state):(()=>{throw Error('Credential-safe backup export is unavailable')})())
+      : structuredClone(state);
     if(typeof save==='function')save();else localStorage.setItem('lndPublicDemo',JSON.stringify(state));
-    const payload={app:'Laba Nice Day Demo',appVersion:'16.5.13-dev.2.2.18',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:window.lndCredentialFreeState(state)};
+    const payload={app:'Laba Nice Day Demo',appVersion:window.__lndCandidateVersion?.replace(/^v/,'')||'16.5.13',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:backupData};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download=`laba-nice-day-pre-inventory-reset-${stamp.replace(/[:.]/g,'-')}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    window.audit?.('INVENTORY_RESET_BACKUP_EXPORTED','inventory','inventory',`Full application backup download requested before inventory reset · ${stamp}`);
   }
   async function resetInventory(kind){
     if(!canResetInventory())return window.toast?.('Owner or System Administrator access is required');

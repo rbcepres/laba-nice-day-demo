@@ -20,8 +20,8 @@
   if(backupButton)backupButton.onclick=()=>{
     const payload={app:'Laba Nice Day Demo',appVersion:VERSION.replace(/^v/,''),schemaVersion:state.schemaVersion||1,exportedAt:new Date().toISOString(),data:state};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),anchor=document.createElement('a');
-    anchor.href=URL.createObjectURL(blob);anchor.download=`laba-nice-day-backup-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;anchor.click();URL.revokeObjectURL(anchor.href);
-    window.audit?.('BACKUP_EXPORTED','system','browser','Browser backup exported');save();window.toast?.('Backup exported');
+    anchor.href=URL.createObjectURL(blob);anchor.download=`laba-nice-day-backup-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),1000);
+    window.audit?.('BACKUP_EXPORTED','system','browser','Browser backup download requested');save();window.toast?.('Backup download started');
   };
   const inv = () => state.inventory;
   const engine = () => window.lndInventoryEngine;
