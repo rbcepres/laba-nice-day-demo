@@ -5,7 +5,7 @@ test('minimal managed-browser application smoke loads the isolated synthetic LND
   await expect(page.locator('#authOverlay')).toBeVisible();
   await expect(page.locator('header.top')).toBeVisible();
   const result=await page.evaluate(()=>({candidate:window.LND_RELEASE_CONFIG?.candidateId,seed:!!localStorage.getItem('lndPublicDemo'),serviceWorker:!!navigator.serviceWorker}));
-  expect(result.candidate).toBe('v16.5.13-auth-deferred.1');
+  expect(result.candidate).toBe('v16.5.13-auth-deferred.2');
   expect(result.seed).toBeTruthy();
   expect(result.serviceWorker).toBeTruthy();
 });
@@ -126,6 +126,88 @@ test('New Order per-load editor saves a customer-provided fabcon choice and pric
   expect(saved.charges).toHaveLength(2);
   expect(saved.charges.map(charge=>[charge.component,charge.amount]).sort(([a],[b])=>a.localeCompare(b))).toEqual([['initial_consumable',15],['paid_extra',30]]);
   expect(saved.plan).toEqual([{productId:expect.any(String),qty:175,unit:'mL',containerId:null}]);
+});
+
+test('Full Service editor displays configured default IDs and keeps selected products, premiums, snapshots, and stock plans aligned',async({page})=>{
+  await ownerSession(page);
+  const fixture=await page.evaluate(()=>{
+    const engine=window.lndInventoryEngineV2.engine(),defaults=state.inventory.defaults;
+    const detergent=engine.snapshot().products.find(item=>item.id===defaults.detergent),fabcon=engine.snapshot().products.find(item=>item.id===defaults.fabcon);
+    const update=(id,patch,op)=>{const result=engine.updateProduct({operationId:op,actor:'Owner',reason:'Synthetic Full Service default and premium fixture'},id,patch);if(!result.ok)throw new Error(result.code)};
+    update(detergent.id,{name:'Wings',category:'detergent',consumption:{...detergent.consumption,usagePerLoad:70,extraServingQuantity:40,automaticDeduction:true},pricing:{surchargePerLoad:0}},'cp-fs-wings');
+    update(fabcon.id,{name:'Champion Pink',category:'fabcon',consumption:{...fabcon.consumption,usagePerLoad:80,extraServingQuantity:20,automaticDeduction:true},pricing:{surchargePerLoad:0}},'cp-fs-champion');
+    const add=(id,name,category)=>{const result=engine.addProduct({operationId:'cp-add-'+id,actor:'Owner',reason:'Synthetic Full Service premium fixture'},{id,name,category:category==='detergent'?'Detergent':'Fabcon',baseUnit:'mL',openingStock:1000,openingStockTicks:1000000,approachingLowTicks:0,lowStockTicks:0,consumption:{usagePerLoad:category==='detergent'?70:80,extraServingQuantity:category==='detergent'?40:20,automaticDeduction:true},pricing:{surchargePerLoad:30}});if(!result.ok)throw new Error(result.code)};
+    add('cp-fs-ariel','Ariel','detergent');add('cp-fs-downy','Downy','fabcon');
+    state.inventory.defaults={...state.inventory.defaults,detergent:detergent.id,fabcon:fabcon.id};
+    state.inventory.automaticDeduction=true;
+    return {detergentId:detergent.id,fabconId:fabcon.id,initialDet:engine.total(detergent.id),initialFab:engine.total(fabcon.id)};
+  });
+  const combinations=[
+    {det:fixture.detergentId,fab:fixture.fabconId,names:['Wings','Champion Pink'],price:210,premiums:0},
+    {det:'cp-fs-ariel',fab:fixture.fabconId,names:['Ariel','Champion Pink'],price:240,premiums:30},
+    {det:fixture.detergentId,fab:'cp-fs-downy',names:['Wings','Downy'],price:240,premiums:30},
+    {det:'cp-fs-ariel',fab:'cp-fs-downy',names:['Ariel','Downy'],price:270,premiums:60}
+  ];
+  const observed=[];
+  for(const [index,combo] of combinations.entries()){
+    await page.evaluate(()=>{cart={full:1};cartOptions={full:[{detergent:'shop',fabcon:'shop'}]};window.renderCart();});
+    const beforeOpen=await page.evaluate(()=>({ids:[cartOptions.full[0].detergent,cartOptions.full[0].fabcon],price:window.cartSubtotal()}));
+    await page.evaluate(()=>{window.manageServiceLoadSupplies('full');});
+    const dialog=page.locator('#genericModal');await expect(dialog).toHaveClass(/show/);
+    const det=dialog.locator('[data-cp-source="detergent"]').first(),fab=dialog.locator('[data-cp-source="fabcon"]').first();
+    const displayName=(name,id,defaultId)=>name+(id===defaultId?' · Default':'');
+    await expect(det.locator('option:checked')).toHaveText('Wings · Default');
+    await expect(fab.locator('option:checked')).toHaveText('Champion Pink · Default');
+    await det.selectOption(combo.det);await fab.selectOption(combo.fab);
+    await expect(dialog.locator('[data-cp-source="detergent"] option:checked').first()).toHaveText(displayName(combo.names[0],combo.det,fixture.detergentId));
+    await expect(dialog.locator('[data-cp-source="fabcon"] option:checked').first()).toHaveText(displayName(combo.names[1],combo.fab,fixture.fabconId));
+    await dialog.locator('#cpSave').click();await expect(dialog).not.toHaveClass(/show/);
+    const persisted=await page.evaluate(()=>{
+      const load=window.loadsFromCart('cp-full-ui')[0],snapshot=load.consumablePricing,plan=window.buildInventoryPlan(load);
+      return {options:structuredClone(cartOptions.full[0]),price:window.cartSubtotal(),serviceId:load.serviceId,summary:snapshot.supplies.map(line=>({productId:line.productId,name:line.productName,source:line.source,usage:line.actualQuantity,premium:line.premiumSurchargePerLoad})),plan};
+    });
+    observed.push({beforeOpen,options:persisted.options,price:persisted.price,serviceId:persisted.serviceId,summary:persisted.summary,plan:persisted.plan,names:combo.names,premiums:combo.premiums});
+  }
+  expect(observed.map(item=>item.beforeOpen)).toEqual(combinations.map(()=>({ids:['shop','shop'],price:210})));
+  for(const [index,item] of observed.entries()){
+    const combo=combinations[index];
+    expect(item.options).toMatchObject({detergent:combo.det,fabcon:combo.fab});
+    expect(item.price).toBe(combo.price);
+    expect(item.serviceId).toBe('full');
+    expect(item.summary.map(line=>line.name)).toEqual(combo.names);
+    expect(item.summary.map(line=>line.productId)).toEqual([combo.det,combo.fab]);
+    expect(item.summary.map(line=>line.usage)).toEqual([70,80]);
+    expect(item.summary.reduce((sum,line)=>sum+line.premium,0)).toBe(combo.premiums);
+    expect(item.plan.map(line=>line.productId)).toEqual([combo.det,combo.fab]);
+    expect(item.plan.map(line=>line.qty)).toEqual([70,80]);
+  }
+  await page.evaluate(()=>{cart={full:1};cartOptions={full:[{detergent:'cp-fs-ariel',fabcon:'cp-fs-downy'}]};window.renderCart();});
+  await expect(page.locator('#total')).toContainText('270');
+  await page.evaluate(()=>{window.manageServiceLoadSupplies('full');});
+  const revertDialog=page.locator('#genericModal');
+  await revertDialog.locator('[data-cp-source="detergent"]').first().selectOption(fixture.detergentId);
+  await revertDialog.locator('[data-cp-source="fabcon"]').first().selectOption(fixture.fabconId);
+  await revertDialog.locator('#cpSave').click();
+  await expect(page.locator('#total')).toContainText('210');
+  const reverted=await page.evaluate(()=>({options:cartOptions.full[0],lines:window.loadsFromCart('cp-full-revert')[0].consumablePricing.supplies.map(line=>({productId:line.productId,premium:line.premiumSurchargePerLoad})),charges:window.consumableOrderChargeLines()}));
+  expect(reverted.options).toMatchObject({detergent:fixture.detergentId,fabcon:fixture.fabconId});
+  expect(reverted.lines.map(line=>line.premium)).toEqual([0,0]);
+  expect(reverted.charges).toEqual([]);
+  const final=await page.evaluate(async({detId,fabId})=>{
+    cart={full:1};cartOptions={full:[{detergent:detId,fabcon:fabId}]};window.renderCart();
+    const load=window.loadsFromCart('cp-default-full-confirm')[0];
+    load.id='cp-default-full-confirm-load';load.inventoryTrigger='confirm_order';load.inventoryAutomaticAtOrder=true;load.inventoryPlan=window.buildInventoryPlan(load);
+    const transaction={id:'cp-default-full-confirm',total:window.cartSubtotal(),loads:[load],items:[['Full Service',1,window.cartSubtotal()]],charges:window.consumableOrderChargeLines(),payments:[]};
+    state.transactions.push(transaction);save();
+    window.manageServiceLoadSupplies('full');
+    const defaults={det:document.querySelector('[data-cp-source="detergent"] option:checked')?.textContent,fab:document.querySelector('[data-cp-source="fabcon"] option:checked')?.textContent};
+    document.querySelector('#cpCancel').click();
+    return {transaction:state.transactions.at(-1),defaults};
+  },{detId:fixture.detergentId,fabId:fixture.fabconId});
+  expect(final.transaction.total).toBe(210);
+  expect(final.transaction.loads[0].consumablePricing.supplies.map(line=>line.productId)).toEqual([fixture.detergentId,fixture.fabconId]);
+  expect(final.transaction.loads[0].consumablePricing.supplies.map(line=>line.productName)).toEqual(['Wings','Champion Pink']);
+  expect(final.defaults).toEqual({det:'Wings · Default',fab:'Champion Pink · Default'});
 });
 
 test('Regular Wash/Dry/Fold options automatically become Full Service when both shop supplies are selected',async({page},testInfo)=>{
